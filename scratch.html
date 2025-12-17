@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Scratch | Isaac Pearce</title>
+  <link rel="stylesheet" href="scratch.css" />
+  <!-- Tableau embedding library (needed for tableau-viz web component) -->
+  <script type="module" src="https://public.tableau.com/javascripts/api/tableau.embedding.3.latest.min.js"></script>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="banner" id="top">
+      <h1>Scratch Page: Things I’m into</h1>
+      <p class="note">
+        This page is intentionally “from scratch” to show HTML + CSS skills.
+        <a href="#tableau">Jump to the Tableau graph ↓</a>
+      </p>
+
+      <!-- Navigation back to professional pages -->
+      <p>
+        <strong>Back:</strong>
+        <a href="index.html">Home</a> •
+        <a href="resume.html">Résumé (HTML)</a> •
+        <a href="speech.html">Speech</a> •
+        <a href="game.html">Game break</a>
+      </p>
+    </div>
+
+    <div class="row">
+      <div class="block">
+        <h2>Nested list requirement</h2>
+
+        <!-- Ordered list containing an unordered list -->
+        <ol>
+          <li>My week looks best when I:
+            <ul>
+              <li>Lift early (even if it’s short)</li>
+              <li>Get one “hard thing” done first</li>
+              <li>Stay consistent with people + commitments</li>
+            </ul>
+          </li>
+          <li>I’m improving at building habits.</li>
+          <li>I like learning fast and keeping things simple.</li>
+        </ol>
+
+        <p class="note">
+          On-page anchor example:
+          <a href="#top">Back to top</a>
+        </p>
+      </div>
+
+      <div class="block">
+        <h2>Image requirement (not Bootstrap)</h2>
+        <img class="img" src="assets/isaac.jpg" alt="Photo of Isaac" />
+        <p class="note">This image is local (in your repo), so it won’t break.</p>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="block">
+        <h2>YouTube embed requirement</h2>
+        <div style="position:relative;padding-top:56.25%;border-radius:14px;overflow:hidden;border:1px solid #dbe3ff;">
+          <iframe
+            src="https://www.youtube.com/embed/yaQZFhrW0fU"
+            title="YouTube video player"
+            style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen>
+          </iframe>
+        </div>
+      </div>
+
+      <div class="block">
+        <h2>Link to the web app</h2>
+        <p class="note">
+          Here’s the small AI-collab app required by the assignment:
+        </p>
+        <p><a href="game.html"><strong>Open “Game break” (Infinite Wordle)</strong></a></p>
+      </div>
+    </div>
+
+    <div class="block" id="tableau">
+      <h2>Interactive Tableau graph requirement</h2>
+      <p class="note">This is a live, interactive Tableau Public dashboard embedded on the page.</p>
+
+      <div class="tableauWrap">
+        <tableau-viz
+          src="https://public.tableau.com/views/SampleSuperstoreDashboard_16141402401930/SuperstoreDashboard"
+          toolbar="bottom"
+          hide-tabs
+          width="100%"
+          height="650">
+        </tableau-viz>
+      </div>
+
+      <div class="footerbar">
+        <a href="#top">Back to top ↑</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

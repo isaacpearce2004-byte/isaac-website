@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Game Break | Infinite Wordle</title>
+  <meta name="description" content="A clean infinite Wordle clone." />
+  <style>
+    :root{
+      --bg:#ffffff; --text:#111; --muted:#666; --border:#e9e9e9;
+      --good:#16a34a; --mid:#f59e0b; --bad:#9ca3af;
+      --max:900px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
+    a{color:inherit;text-decoration:none}
+    header{border-bottom:1px solid var(--border);position:sticky;top:0;background:#fff}
+    .container{max-width:var(--max);margin:0 auto;padding:0 16px}
+    .nav{display:flex;justify-content:space-between;align-items:center;padding:14px 0}
+    .brand{font-weight:800}
+    .links{display:flex;gap:14px;flex-wrap:wrap}
+    .links a{font-weight:650;padding:8px 10px;border-radius:12px}
+    .links a:hover{background:#fafafa}
+
+    main{padding:18px 0 32px}
+    h1{margin:0 0 6px;font-size:1.35rem}
+    .sub{margin:0 0 14px;color:var(--muted)}
+    .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0 16px}
+    button{
+      border:1px solid var(--border); background:#fff; color:var(--text);
+      padding:10px 12px; border-radius:12px; font-weight:750; cursor:pointer;
+    }
+    button:hover{background:#fafafa}
+
+    .board{display:grid;gap:8px;justify-content:center;margin:14px 0 18px}
+    .row{display:grid;grid-template-columns:repeat(5, 54px);gap:8px}
+    .tile{
+      width:54px;height:54px;display:flex;align-items:center;justify-content:center;
+      border:1px solid var(--border);border-radius:12px;
+      font-size:1.35rem;font-weight:850;text-transform:uppercase;
+      user-select:none;
+    }
+    .tile.filled{border-color:#cfcfcf}
+    .tile.good{background:var(--good);color:#fff;border-color:transparent}
+    .tile.mid{background:var(--mid);color:#111;border-color:transparent}
+    .tile.bad{background:var(--bad);color:#fff;border-color:transparent}
+
+    .kbd{display:grid;gap:8px;max-width:620px;margin:0 auto}
+    .kbdrow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+    .key{
+      min-width:38px;
+      padding:10px 10px;border-radius:12px;border:1px solid var(--border);
+      background:#fff;font-weight:800;cursor:pointer;
+      text-transform:uppercase;
+    }
+    .key:hover{background:#fafafa}
+    .key.wide{min-width:80px}
+    .msg{min-height:22px;color:var(--muted);text-align:center;margin-top:8px}
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="container">
+      <div class="nav">
+        <a class="brand" href="index.html">Isaac Pearce</a>
+        <nav class="links">
+          <a href="index.html">Home</a>
+          <a href="speech.html">Speech</a>
+          <a href="assets/resume.pdf">Resume</a>
+          <a href="scratch.html">Scratch</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1>Game break — Infinite Wordle</h1>
+    <p class="sub">Guess the 5-letter word in 6 tries. New word every time you hit “New game”.</p>
+
+    <div class="bar">
+      <button id="newGame">New game</button>
+      <button id="giveUp">Reveal word</button>
+      <span class="sub" id="hint"></span>
+    </div>
+
+    <div class="board" id="board" aria-label="Wordle board"></div>
+
+    <div class="kbd" aria-label="Keyboard">
+      <div class="kbdrow" id="row1"></div>
+      <div class="kbdrow" id="row2"></div>
+      <div class="kbdrow" id="row3"></div>
+    </div>
+
+    <div class="msg" id="msg"></div>
+  </main>
+
+  <script>
+    // Small built-in word list (enough for "infinite" classroom demo)
+    const WORDS = [
+      "learn","build","focus","drive","value","serve","faith","habit","scale","smart",
+      "power","clear","trust","grind","fresh","solid","brave","proof","state","trend",
+      "apply","begin","coach","teach","skill","brand","ideas","model","scope","ratio",
+      "squad","daily","start","final","clean","proud","sharp","voice","match","prize",
+      "press","smart","dream","boost","vivid","truth","panel","sales","reach","pitch",
+      "goals","timed","speed","study","craft","solve","adapt","eager","plans","north",
+      "south","world","blend","write","guard","class","notes","story","quiet","power",
+      "thank","merge","stack","spare","widen","tight","shape","light","heart","speak",
+      "smile","laugh","round","plain","glory","later","today","money","owner","house"
+    ].filter(w => w.length === 5);
+
+    const MAX_GUESSES = 6;
+    let answer = "";
+    let guesses = Array.from({length: MAX_GUESSES}, () => "");
+    let row = 0;
+    let over = false;
+
+    const board = document.getElementById("board");
+    const msg = document.getElementById("msg");
+    const hint = document.getElementById("hint");
+
+    function pickWord(){
+      answer = WORDS[Math.floor(Math.random() * WORDS.length)];
+      hint.textContent = "";
+    }
+
+    function render(){
+      board.innerHTML = "";
+      for(let r=0;r<MAX_GUESSES;r++){
+        const rowDiv = document.createElement("div");
+        rowDiv.className = "row";
+        const g = guesses[r];
+        for(let c=0;c<5;c++){
+          const tile = document.createElement("div");
+          tile.className = "tile";
+          const ch = (g[c] || "");
+          if(ch) tile.classList.add("filled");
+          tile.textContent = ch;
+          rowDiv.appendChild(tile);
+        }
+        board.appendChild(rowDiv);
+      }
+    }
+
+    function scoreGuess(guess){
+      // Returns array of "good/mid/bad"
+      const res = Array(5).fill("bad");
+      const a = answer.split("");
+      const g = guess.split("");
+
+      // First pass: greens
+      for(let i=0;i<5;i++){
+        if(g[i] === a[i]){
+          res[i] = "good";
+          a[i] = null;
+          g[i] = null;
+        }
+      }
+      // Second pass: yellows
+      for(let i=0;i<5;i++){
+        if(g[i] && a.includes(g[i])){
+          res[i] = "mid";
+          a[a.indexOf(g[i])] = null;
+        }
+      }
+      return res;
+    }
+
+    function paintRow(r, classes){
+      const rowDiv = board.children[r];
+      for(let i=0;i<5;i++){
+        rowDiv.children[i].classList.add(classes[i]);
+      }
+    }
+
+    function setMessage(text){ msg.textContent = text; }
+
+    function submit(){
+      if(over) return;
+      const g = guesses[row];
+      if(g.length !== 5){
+        setMessage("Type 5 letters, then press Enter.");
+        return;
+      }
+      const classes = scoreGuess(g);
+      paintRow(row, classes);
+
+      if(g === answer){
+        over = true;
+        setMessage("✅ You got it. Hit “New game” for another.");
+        return;
+      }
+      row++;
+      if(row >= MAX_GUESSES){
+        over = true;
+        setMessage(`❌ Out of tries. The word was "${answer.toUpperCase()}". New game?`);
+      }else{
+        setMessage("");
+      }
+    }
+
+    function addLetter(ch){
+      if(over) return;
+      if(guesses[row].length >= 5) return;
+      guesses[row] += ch.toLowerCase();
+      render();
+    }
+
+    function backspace(){
+      if(over) return;
+      guesses[row] = guesses[row].slice(0, -1);
+      render();
+    }
+
+    function newGame(){
+      pickWord();
+      guesses = Array.from({length: MAX_GUESSES}, () => "");
+      row = 0;
+      over = false;
+      setMessage("");
+      render();
+    }
+
+    function reveal(){
+      hint.textContent = `Answer: ${answer.toUpperCase()}`;
+    }
+
+    // Keyboard UI
+    const layout = [
+      ["q","w","e","r","t","y","u","i","o","p"],
+      ["a","s","d","f","g","h","j","k","l"],
+      ["enter","z","x","c","v","b","n","m","back"]
+    ];
+
+    function makeKeys(){
+      const r1 = document.getElementById("row1");
+      const r2 = document.getElementById("row2");
+      const r3 = document.getElementById("row3");
+      [r1,r2,r3].forEach(x => x.innerHTML="");
+
+      layout[0].forEach(k => r1.appendChild(keyBtn(k)));
+      layout[1].forEach(k => r2.appendChild(keyBtn(k)));
+      layout[2].forEach(k => r3.appendChild(keyBtn(k)));
+    }
+
+    function keyBtn(k){
+      const b = document.createElement("button");
+      b.className = "key" + (k==="enter"||k==="back" ? " wide" : "");
+      b.textContent = (k==="back" ? "⌫" : k);
+      b.addEventListener("click", () => {
+        if(k==="enter") submit();
+        else if(k==="back") backspace();
+        else addLetter(k);
+      });
+      return b;
+    }
+
+    // Physical keyboard
+    window.addEventListener("keydown", (e) => {
+      if(over && e.key.toLowerCase() === "enter") return;
+      if(e.key === "Enter") submit();
+      else if(e.key === "Backspace") backspace();
+      else{
+        const k = e.key.toLowerCase();
+        if(k.length === 1 && k >= "a" && k <= "z") addLetter(k);
+      }
+    });
+
+    document.getElementById("newGame").addEventListener("click", newGame);
+    document.getElementById("giveUp").addEventListener("click", reveal);
+
+    // Init
+    pickWord();
+    render();
+    makeKeys();
+  </script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Isaac Pearce</title>
+  <meta name="description" content="Personal website for Isaac Pearce." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <header>
+    <div class="container">
+      <div class="nav">
+        <a class="brand" href="index.html">Isaac Pearce</a>
+        <nav class="links" aria-label="Primary">
+          <a href="speech.html">Speech that inspires me</a>
+          <a href="assets/resume.pdf">My resume</a>
+          <a href="game.html">Game break</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <h1>About me</h1>
+        <p>
+          I’m a Business Administration &amp; Management student at BYU with experience in sales, leadership,
+          and working with people. I like building skills that compound — communication, consistency, and
+          learning fast in real environments.
+        </p>
+
+        <a class="btn" href="resume.html">View my résumé (HTML)</a>
+        <a class="btn secondary" href="assets/resume.pdf" style="margin-left:10px;">Download PDF</a>
+
+        <div class="pillrow" aria-label="Highlights">
+          <span class="pill">Fluent in Spanish</span>
+          <span class="pill">Sales + leadership</span>
+          <span class="pill">Reliable &amp; teachable</span>
+        </div>
+      </div>
+
+      <img class="heroimg" src="assets/isaac.jpg" alt="Photo of Isaac Pearce" />
+    </section>
+
+    <section class="grid" aria-label="Quick sections">
+      <div class="card">
+        <h2>What I’ve done</h2>
+        <p>Sales (solar lead-setting), customer service, leadership experience, and team-based work.</p>
+      </div>
+      <div class="card">
+        <h2>What I’m building</h2>
+        <p>Professional skills, strong habits, and projects that help me grow in business &amp; life.</p>
+      </div>
+      <div class="card">
+        <h2>Where to go next</h2>
+        <p>Use the links in the top right: a speech, my résumé, or a quick Wordle break.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="small">© <span id="year"></span> Isaac Pearce</div>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
